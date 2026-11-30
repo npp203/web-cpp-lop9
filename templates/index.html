@@ -1,0 +1,800 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++9 Master - Ôn tập Tin học C++ Lớp 9</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <style>
+    .CodeMirror {
+      height: 360px;
+      font-size: 14px;
+      border-radius: 0.5rem;
+      font-family: 'Fira Code', 'Consolas', monospace;
+    }
+    .tab-active {
+      background-color: #2563eb;
+      color: white;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('problems')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-lg shadow-lg">
+          C++
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-white">C++9 Master</h1>
+          <p class="text-xs text-slate-400">100 Bài tập Ôn thi Tin học Lớp 9</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2">
+        <button id="nav-problems" onclick="switchView('problems')" class="px-3 py-2 rounded-lg text-sm font-medium transition hover:bg-slate-800 tab-active">
+          📚 Bài tập (100)
+        </button>
+        <button id="nav-leaderboard" onclick="switchView('leaderboard')" class="px-3 py-2 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-slate-300">
+          🏆 Xếp hạng
+        </button>
+        <button id="nav-achievements" onclick="switchView('achievements')" class="px-3 py-2 rounded-lg text-sm font-medium transition hover:bg-slate-800 text-slate-300">
+          🎖️ Thành tích
+        </button>
+        <button id="nav-admin" onclick="switchView('admin')" class="hidden px-3 py-2 rounded-lg text-sm font-medium transition bg-amber-600/20 text-amber-300 border border-amber-500/40 hover:bg-amber-600/30">
+          🛡️ Admin duyệt TK
+        </button>
+      </nav>
+
+      <div id="user-area" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- VIEW: DANH SÁCH 100 BÀI TẬP -->
+    <section id="view-problems">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Tổng số bài tập</div>
+          <div class="text-2xl font-bold text-blue-400 mt-1">100 Bài C++</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Tiến độ của bạn</div>
+          <div id="stat-solved" class="text-2xl font-bold text-emerald-400 mt-1">0 / 100</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Tổng điểm tích lũy</div>
+          <div id="stat-score" class="text-2xl font-bold text-amber-400 mt-1">0 điểm</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-center">
+          <div class="text-xs text-slate-400 mb-1">Thanh hoàn thành</div>
+          <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
+            <div id="stat-bar" class="bg-emerald-500 h-3 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bộ lọc -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-5 flex flex-wrap gap-3 items-center">
+        <input id="filter-search" oninput="renderProblems()" type="text" placeholder="🔍 Tìm tên bài hoặc số bài..."
+          class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px] focus:outline-none focus:border-blue-500" />
+        <select id="filter-category" onchange="renderProblems()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="all">Tất cả 6 chuyên đề</option>
+        </select>
+        <select id="filter-diff" onchange="renderProblems()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="all">Mọi độ khó</option>
+          <option value="Dễ">Dễ</option>
+          <option value="Trung bình">Trung bình</option>
+          <option value="Khá">Khá</option>
+          <option value="HSG">HSG</option>
+        </select>
+        <select id="filter-status" onchange="renderProblems()" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="solved">Đã hoàn thành</option>
+          <option value="unsolved">Chưa làm</option>
+        </select>
+      </div>
+
+      <!-- Bảng bài tập -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800/60 text-slate-300 text-xs uppercase">
+                <th class="py-3 px-4 w-16">Bài</th>
+                <th class="py-3 px-4">Tên bài tập</th>
+                <th class="py-3 px-4">Chuyên đề</th>
+                <th class="py-3 px-4">Độ khó</th>
+                <th class="py-3 px-4">Điểm</th>
+                <th class="py-3 px-4">Trạng thái</th>
+                <th class="py-3 px-4 text-right">Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="problems-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: KHÔNG GIAN LÀM BÀI & CHẤM CODE -->
+    <section id="view-workspace" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="switchView('problems')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm flex items-center gap-2">
+          ← Quay lại danh sách 100 bài
+        </button>
+        <div class="flex gap-2">
+          <button onclick="openPrevNext(-1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Bài trước</button>
+          <button onclick="openPrevNext(1)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm">Bài tiếp →</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Cột trái: Đề bài -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="ws-category" class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300"></span>
+              <div class="flex items-center gap-2">
+                <span id="ws-diff" class="text-xs px-2.5 py-1 rounded-full"></span>
+                <span id="ws-points" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300"></span>
+              </div>
+            </div>
+            <h2 id="ws-title" class="text-xl font-bold text-white mb-3"></h2>
+            <p id="ws-desc" class="text-slate-300 text-sm leading-relaxed mb-4"></p>
+
+            <div class="space-y-3 text-sm">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs font-semibold text-slate-400 uppercase mb-1">Dữ liệu vào (Input)</div>
+                <div id="ws-inp-desc" class="text-slate-200"></div>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                <div class="text-xs font-semibold text-slate-400 uppercase mb-1">Kết quả ra (Output)</div>
+                <div id="ws-out-desc" class="text-slate-200"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                  <div class="text-xs font-semibold text-slate-400 mb-1">Ví dụ Input</div>
+                  <pre id="ws-sample-in" class="text-emerald-300 text-xs font-mono whitespace-pre-wrap"></pre>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+                  <div class="text-xs font-semibold text-slate-400 mb-1">Ví dụ Output</div>
+                  <pre id="ws-sample-out" class="text-amber-300 text-xs font-mono whitespace-pre-wrap"></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <button onclick="toggleHint()" class="text-xs text-blue-400 hover:underline">💡 Xem / Ẩn gợi ý thuật toán</button>
+              <div id="ws-hint" class="hidden mt-2 p-3 rounded-lg bg-blue-950/40 border border-blue-800/50 text-xs text-blue-200"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-sm font-semibold text-slate-300 mb-2">Lịch sử nộp bài gần đây</h3>
+            <div id="ws-history" class="text-xs text-slate-400 space-y-1.5">Chưa có lượt nộp nào.</div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Code Editor & Kết quả chấm -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-semibold text-slate-300">Trình soạn thảo C++17 (g++)</span>
+              <button onclick="resetCodeTemplate()" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">
+                ↺ Khôi phục khung code
+              </button>
+            </div>
+            <textarea id="code-editor"></textarea>
+            <div class="mt-3 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-400">Hệ thống tự động biên dịch, chỉ ra lỗi sai và cộng điểm nếu đúng hết test.</span>
+              <button id="btn-submit" onclick="submitCode()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm text-white shadow-lg transition flex items-center gap-2">
+                ▶ Nộp bài & Chấm điểm
+              </button>
+            </div>
+          </div>
+
+          <!-- Bảng kết quả chấm bài -->
+          <div id="grade-result" class="hidden rounded-xl border p-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: XẾP HẠNG -->
+    <section id="view-leaderboard" class="hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-xl font-bold mb-1">🏆 Bảng Xếp Hạng Học Sinh</h2>
+        <p class="text-sm text-slate-400 mb-5">Xếp hạng theo Tổng điểm → Số bài đã giải → Thời gian hoàn thành sớm hơn.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800/60 text-slate-300 text-xs uppercase">
+                <th class="py-3 px-4 w-20">Hạng</th>
+                <th class="py-3 px-4">Học sinh</th>
+                <th class="py-3 px-4">Lớp</th>
+                <th class="py-3 px-4">Đã giải</th>
+                <th class="py-3 px-4">Danh hiệu</th>
+                <th class="py-3 px-4 text-right">Tổng điểm</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: THÀNH TÍCH -->
+    <section id="view-achievements" class="hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h2 class="text-xl font-bold mb-1">🎖️ Bộ Sưu Tập Thành Tích</h2>
+        <p class="text-sm text-slate-400 mb-5">Hoàn thành các thử thách C++ để tự động mở khóa huy hiệu danh giá.</p>
+        <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: QUẢN TRỊ ADMIN -->
+    <section id="view-admin" class="hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-amber-300">🛡️ Bảng Điều Khiển Admin</h2>
+            <p class="text-sm text-slate-400">Duyệt tài khoản mới đăng ký. Tài khoản chưa duyệt sẽ không thể đăng nhập.</p>
+          </div>
+          <div id="admin-stats" class="flex gap-3 text-xs"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800/60 text-slate-300 text-xs uppercase">
+                <th class="py-3 px-3">Username</th>
+                <th class="py-3 px-3">Họ và tên</th>
+                <th class="py-3 px-3">Lớp</th>
+                <th class="py-3 px-3">Điểm / Bài</th>
+                <th class="py-3 px-3">Trạng thái</th>
+                <th class="py-3 px-3 text-right">Quyền Admin</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL ĐĂNG NHẬP -->
+  <div id="modal-login" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Đăng nhập tài khoản</h3>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="login-msg" class="hidden mb-3 p-3 rounded-lg text-xs"></div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tên đăng nhập</label>
+          <input id="login-username" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" placeholder="vd: minhanh_9a" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Mật khẩu</label>
+          <input id="login-password" required type="password" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" placeholder="••••••" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-semibold text-sm">Đăng nhập</button>
+      </form>
+      <p class="text-xs text-slate-400 mt-4 text-center">
+        Chưa có tài khoản? <button onclick="openModal('register')" class="text-blue-400 hover:underline">Đăng ký ngay</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG KÝ -->
+  <div id="modal-register" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">Đăng ký tài khoản mới</h3>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="reg-msg" class="hidden mb-3 p-3 rounded-lg text-xs"></div>
+      <form onsubmit="handleRegister(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tên đăng nhập (viết liền, không dấu)</label>
+          <input id="reg-username" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" placeholder="vd: nam_9a1" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-xs text-slate-400 mb-1">Họ và tên</label>
+            <input id="reg-fullname" required type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" placeholder="Nguyễn Văn Nam" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Lớp</label>
+            <input id="reg-class" required type="text" value="9A1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Mật khẩu (tối thiểu 4 ký tự)</label>
+          <input id="reg-password" required type="password" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm">Tạo tài khoản</button>
+      </form>
+      <p class="text-xs text-amber-300/90 mt-3 text-center">
+        ⚠️ Lưu ý: Sau khi đăng ký, tài khoản cần được <b>Admin duyệt</b> mới có thể đăng nhập.
+      </p>
+      <p class="text-xs text-slate-400 mt-2 text-center">
+        Đã có tài khoản? <button onclick="openModal('login')" class="text-blue-400 hover:underline">Đăng nhập</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CPP = `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Viet code C++ cua ban tai day\n    \n    return 0;\n}\n`;
+
+    let currentUser = null;
+    let allProblems = [];
+    let currentProblemId = 1;
+    let editor = null;
+
+    // Khởi tạo trình soạn thảo CodeMirror
+    window.addEventListener("DOMContentLoaded", async () => {
+      editor = CodeMirror.fromTextArea(document.getElementById("code-editor"), {
+        mode: "text/x-c++src",
+        theme: "dracula",
+        lineNumbers: true,
+        indentUnit: 4,
+        tabSize: 4,
+        autoCloseBrackets: true,
+      });
+      editor.setValue(DEFAULT_CPP);
+      await refreshSessionAndProblems();
+    });
+
+    async function refreshSessionAndProblems() {
+      const meRes = await fetch("/api/me");
+      const meData = await meRes.json();
+      currentUser = meData.user;
+      renderUserArea();
+
+      const probRes = await fetch("/api/problems");
+      const probData = await probRes.json();
+      allProblems = probData.problems;
+
+      const catSelect = document.getElementById("filter-category");
+      if (catSelect.options.length <= 1) {
+        probData.categories.forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          catSelect.appendChild(opt);
+        });
+      }
+      renderProblems();
+    }
+
+    function renderUserArea() {
+      const box = document.getElementById("user-area");
+      const adminBtn = document.getElementById("nav-admin");
+      if (!currentUser) {
+        adminBtn.classList.add("hidden");
+        document.getElementById("stat-solved").textContent = "0 / 100";
+        document.getElementById("stat-score").textContent = "0 điểm";
+        document.getElementById("stat-bar").style.width = "0%";
+        box.innerHTML = `
+          <button onclick="openModal('login')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium">Đăng nhập</button>
+          <button onclick="openModal('register')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-sm font-medium">Đăng ký</button>
+        `;
+      } else {
+        if (currentUser.role === "admin") adminBtn.classList.remove("hidden");
+        else adminBtn.classList.add("hidden");
+
+        document.getElementById("stat-solved").textContent = `${currentUser.solved_count} / 100`;
+        document.getElementById("stat-score").textContent = `${currentUser.score} điểm`;
+        document.getElementById("stat-bar").style.width = `${currentUser.solved_count}%`;
+
+        box.innerHTML = `
+          <div class="text-right hidden sm:block mr-1">
+            <div class="text-xs font-semibold text-white">${escapeHtml(currentUser.full_name)} <span class="text-blue-400">(${escapeHtml(currentUser.class_name)})</span></div>
+            <div class="text-[11px] text-amber-400">${currentUser.score} điểm • ${currentUser.solved_count}/100 bài</div>
+          </div>
+          <button onclick="handleLogout()" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 text-xs font-medium">Đăng xuất</button>
+        `;
+      }
+    }
+
+    function switchView(viewName) {
+      ["problems", "workspace", "leaderboard", "achievements", "admin"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add("hidden");
+      });
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+
+      ["problems", "leaderboard", "achievements", "admin"].forEach(n => {
+        const el = document.getElementById(`nav-${n}`);
+        if (!el) return;
+        el.classList.remove("tab-active");
+        if (n === viewName || (viewName === "workspace" && n === "problems")) {
+          el.classList.add("tab-active");
+        }
+      });
+
+      if (viewName === "leaderboard") loadLeaderboard();
+      if (viewName === "achievements") loadAchievements();
+      if (viewName === "admin") loadAdminUsers();
+      if (viewName === "workspace" && editor) setTimeout(() => editor.refresh(), 50);
+    }
+
+    function diffBadge(diff) {
+      const map = {
+        "Dễ": "bg-emerald-500/20 text-emerald-300",
+        "Trung bình": "bg-sky-500/20 text-sky-300",
+        "Khá": "bg-purple-500/20 text-purple-300",
+        "HSG": "bg-rose-500/20 text-rose-300 font-bold"
+      };
+      return map[diff] || "bg-slate-700 text-slate-300";
+    }
+
+    function renderProblems() {
+      const q = document.getElementById("filter-search").value.toLowerCase().trim();
+      const cat = document.getElementById("filter-category").value;
+      const diff = document.getElementById("filter-diff").value;
+      const st = document.getElementById("filter-status").value;
+
+      const filtered = allProblems.filter(p => {
+        if (cat !== "all" && p.category !== cat) return false;
+        if (diff !== "all" && p.difficulty !== diff) return false;
+        if (st === "solved" && !p.solved) return false;
+        if (st === "unsolved" && p.solved) return false;
+        if (q && !p.title.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("problems-tbody");
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-800/40 transition cursor-pointer" onclick="openProblem(${p.id})">
+          <td class="py-3 px-4 font-mono text-slate-400">#${p.id}</td>
+          <td class="py-3 px-4 font-medium text-white">${escapeHtml(p.title)}</td>
+          <td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(p.category)}</td>
+          <td class="py-3 px-4"><span class="text-xs px-2 py-0.5 rounded-full ${diffBadge(p.difficulty)}">${p.difficulty}</span></td>
+          <td class="py-3 px-4 text-amber-400 font-semibold">+${p.points}</td>
+          <td class="py-3 px-4">
+            ${p.solved
+              ? '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">✅ Đã xong</span>'
+              : '<span class="text-xs text-slate-500">Chưa làm</span>'}
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white">Làm bài</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function openProblem(pid) {
+      currentProblemId = pid;
+      const res = await fetch(`/api/problems/${pid}`);
+      const data = await res.json();
+      const p = data.problem;
+
+      document.getElementById("ws-category").textContent = p.category;
+      const diffEl = document.getElementById("ws-diff");
+      diffEl.textContent = p.difficulty;
+      diffEl.className = `text-xs px-2.5 py-1 rounded-full ${diffBadge(p.difficulty)}`;
+      document.getElementById("ws-points").textContent = `+${p.points} điểm`;
+      document.getElementById("ws-title").textContent = `Bài ${p.id}: ${p.title}`;
+      document.getElementById("ws-desc").textContent = p.description;
+      document.getElementById("ws-inp-desc").textContent = p.input_desc;
+      document.getElementById("ws-out-desc").textContent = p.output_desc;
+      document.getElementById("ws-sample-in").textContent = p.sample_input;
+      document.getElementById("ws-sample-out").textContent = p.sample_output;
+      document.getElementById("ws-hint").textContent = p.hint;
+      document.getElementById("ws-hint").classList.add("hidden");
+      document.getElementById("grade-result").classList.add("hidden");
+
+      const savedDraft = localStorage.getItem(`cpp9_draft_${pid}`);
+      editor.setValue(savedDraft || DEFAULT_CPP);
+      renderHistory(p.history);
+      switchView("workspace");
+    }
+
+    function renderHistory(history) {
+      const box = document.getElementById("ws-history");
+      if (!history || history.length === 0) {
+        box.textContent = "Chưa có lượt nộp nào.";
+        return;
+      }
+      box.innerHTML = history.map(h => {
+        const badge = h.status === "AC" ? "text-emerald-400" : "text-rose-400";
+        return `<div class="flex justify-between bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800">
+          <span class="font-bold ${badge}">${h.status} (${h.passed_tests}/${h.total_tests} test)</span>
+          <span class="text-slate-500">${h.created_at}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function openPrevNext(delta) {
+      let next = currentProblemId + delta;
+      if (next < 1) next = 100;
+      if (next > 100) next = 1;
+      openProblem(next);
+    }
+
+    function toggleHint() {
+      document.getElementById("ws-hint").classList.toggle("hidden");
+    }
+
+    function resetCodeTemplate() {
+      editor.setValue(DEFAULT_CPP);
+      localStorage.removeItem(`cpp9_draft_${currentProblemId}`);
+    }
+
+    async function submitCode() {
+      if (!currentUser) {
+        openModal("login");
+        return;
+      }
+      const code = editor.getValue();
+      localStorage.setItem(`cpp9_draft_${currentProblemId}`, code);
+
+      const btn = document.getElementById("btn-submit");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang biên dịch & chấm bài...";
+
+      try {
+        const res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem_id: currentProblemId, code }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "Có lỗi xảy ra!");
+          return;
+        }
+        renderGradeResult(data);
+        await refreshSessionAndProblems();
+        const detailRes = await fetch(`/api/problems/${currentProblemId}`);
+        const detailData = await detailRes.json();
+        renderHistory(detailData.problem.history);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "▶ Nộp bài & Chấm điểm";
+      }
+    }
+
+    function renderGradeResult(r) {
+      const box = document.getElementById("grade-result");
+      box.classList.remove("hidden", "bg-emerald-950/40", "border-emerald-700", "bg-rose-950/40", "border-rose-700");
+
+      if (r.status === "AC") {
+        box.classList.add("bg-emerald-950/40", "border-emerald-700");
+        let achHtml = "";
+        if (r.new_achievements && r.new_achievements.length > 0) {
+          achHtml = `<div class="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
+            <div class="text-xs font-bold text-amber-300 mb-1">🎉 Mở khóa thành tích mới!</div>
+            ${r.new_achievements.map(a => `<div class="text-sm text-white">${a.icon} <b>${a.name}</b> — ${a.desc}</div>`).join("")}
+          </div>`;
+        }
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="text-emerald-300 font-bold text-base">✅ CHÍNH XÁC (Accepted)</div>
+            <div class="text-amber-300 font-bold text-sm">${r.points_added > 0 ? `+${r.points_added} điểm!` : "Đã nhận điểm trước đó"}</div>
+          </div>
+          <p class="text-sm text-emerald-100 mt-1">${escapeHtml(r.message)}</p>
+          ${achHtml}
+        `;
+      } else {
+        box.classList.add("bg-rose-950/40", "border-rose-700");
+        let detailHtml = "";
+        if (r.raw_error) {
+          detailHtml += `<pre class="mt-2 p-3 rounded bg-slate-950 text-rose-300 text-xs font-mono overflow-x-auto whitespace-pre-wrap">${escapeHtml(r.raw_error)}</pre>`;
+        }
+        if (r.detail && r.detail.expected !== undefined) {
+          detailHtml += `
+            <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-950 p-2.5 rounded border border-slate-800">
+                <div class="text-slate-400 mb-1">Input Test #${r.detail.test_index}:</div>
+                <pre class="text-slate-200 font-mono whitespace-pre-wrap">${escapeHtml(r.detail.input)}</pre>
+              </div>
+              <div class="bg-slate-950 p-2.5 rounded border border-emerald-900">
+                <div class="text-emerald-400 mb-1">Kết quả ĐÚNG mong đợi:</div>
+                <pre class="text-emerald-300 font-mono whitespace-pre-wrap">${escapeHtml(r.detail.expected)}</pre>
+              </div>
+              <div class="bg-slate-950 p-2.5 rounded border border-rose-900">
+                <div class="text-rose-400 mb-1">Code của bạn in ra:</div>
+                <pre class="text-rose-300 font-mono whitespace-pre-wrap">${escapeHtml(r.detail.actual)}</pre>
+              </div>
+            </div>
+          `;
+        }
+        let hintsHtml = "";
+        if (r.hints && r.hints.length > 0) {
+          hintsHtml = `<ul class="mt-2 list-disc list-inside text-xs text-amber-200 space-y-1">
+            ${r.hints.map(h => `<li>💡 ${escapeHtml(h)}</li>`).join("")}
+          </ul>`;
+        }
+        box.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="text-rose-300 font-bold text-base">❌ ${escapeHtml(r.message)}</div>
+            <div class="text-xs text-slate-300">Đúng ${r.passed}/${r.total} test</div>
+          </div>
+          ${hintsHtml}
+          ${detailHtml}
+        `;
+      }
+    }
+
+    async function loadLeaderboard() {
+      const res = await fetch("/api/leaderboard");
+      const data = await res.json();
+      const tbody = document.getElementById("leaderboard-tbody");
+      if (data.leaderboard.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có học sinh nào được duyệt.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.leaderboard.map((u, idx) => {
+        const rank = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `#${idx + 1}`;
+        const highlight = currentUser && currentUser.id === u.id ? "bg-blue-950/40" : "";
+        return `<tr class="${highlight}">
+          <td class="py-3 px-4 font-bold">${rank}</td>
+          <td class="py-3 px-4 font-medium text-white">${escapeHtml(u.full_name)} <span class="text-xs text-slate-500">@${escapeHtml(u.username)}</span></td>
+          <td class="py-3 px-4 text-slate-300">${escapeHtml(u.class_name)}</td>
+          <td class="py-3 px-4 text-emerald-400">${u.solved_count} / 100</td>
+          <td class="py-3 px-4 text-amber-300">🎖️ ${u.ach_count}</td>
+          <td class="py-3 px-4 text-right font-bold text-amber-400">${u.score} điểm</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadAchievements() {
+      const res = await fetch("/api/achievements");
+      const data = await res.json();
+      const grid = document.getElementById("achievements-grid");
+      grid.innerHTML = data.achievements.map(a => `
+        <div class="rounded-xl p-4 border ${a.unlocked ? 'bg-gradient-to-br from-amber-500/15 to-slate-900 border-amber-500/50' : 'bg-slate-950 border-slate-800 opacity-55'}">
+          <div class="text-3xl mb-2">${a.icon}</div>
+          <div class="font-bold text-white">${escapeHtml(a.name)}</div>
+          <div class="text-xs text-slate-400 mt-1">${escapeHtml(a.desc)}</div>
+          <div class="mt-3 text-xs font-semibold ${a.unlocked ? 'text-emerald-400' : 'text-slate-500'}">
+            ${a.unlocked ? '✅ Đã đạt được' : '🔒 Chưa mở khóa'}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadAdminUsers() {
+      const res = await fetch("/api/admin/users");
+      if (!res.ok) return;
+      const data = await res.json();
+      const pendingCount = data.users.filter(u => u.status === "pending").length;
+      const approvedCount = data.users.filter(u => u.status === "approved" && u.role === "student").length;
+
+      document.getElementById("admin-stats").innerHTML = `
+        <span class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-semibold">Chờ duyệt: ${pendingCount}</span>
+        <span class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-semibold">Đã duyệt: ${approvedCount}</span>
+        <span class="px-3 py-1.5 rounded-lg bg-blue-500/20 text-blue-300 font-semibold">Lượt nộp bài: ${data.total_submissions}</span>
+      `;
+
+      const tbody = document.getElementById("admin-tbody");
+      tbody.innerHTML = data.users.map(u => {
+        const stBadge = u.status === "approved"
+          ? '<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-300">Đã duyệt</span>'
+          : u.status === "pending"
+          ? '<span class="px-2 py-0.5 rounded-full text-xs bg-amber-500/20 text-amber-300 font-bold">⏳ Chờ duyệt</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-xs bg-rose-500/20 text-rose-300">Bị từ chối/Khóa</span>';
+
+        const actions = u.role === "admin"
+          ? '<span class="text-xs text-slate-500">Tài khoản Admin</span>'
+          : `
+            <div class="flex justify-end gap-1.5">
+              ${u.status !== "approved" ? `<button onclick="adminSetStatus(${u.id}, 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium">✅ Duyệt</button>` : ""}
+              ${u.status !== "rejected" ? `<button onclick="adminSetStatus(${u.id}, 'rejected')" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-xs font-medium">🚫 Khóa</button>` : ""}
+              <button onclick="adminDeleteUser(${u.id}, '${escapeHtml(u.username)}')" class="px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-500 text-xs font-medium">🗑️ Xóa</button>
+            </div>
+          `;
+        return `<tr>
+          <td class="py-3 px-3 font-mono text-slate-300">${escapeHtml(u.username)}</td>
+          <td class="py-3 px-3 text-white font-medium">${escapeHtml(u.full_name)}</td>
+          <td class="py-3 px-3 text-slate-400">${escapeHtml(u.class_name)}</td>
+          <td class="py-3 px-3 text-amber-300">${u.score}đ (${u.solved_count} bài)</td>
+          <td class="py-3 px-3">${stBadge}</td>
+          <td class="py-3 px-3 text-right">${actions}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function adminSetStatus(uid, status) {
+      await fetch(`/api/admin/users/${uid}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      loadAdminUsers();
+    }
+
+    async function adminDeleteUser(uid, uname) {
+      if (!confirm(`Bạn chắc chắn muốn xóa tài khoản "${uname}"?`)) return;
+      await fetch(`/api/admin/users/${uid}`, { method: "DELETE" });
+      loadAdminUsers();
+    }
+
+    // Auth Modals
+    function openModal(type) {
+      closeModals();
+      document.getElementById(`modal-${type}`).classList.remove("hidden");
+    }
+    function closeModals() {
+      document.getElementById("modal-login").classList.add("hidden");
+      document.getElementById("modal-register").classList.add("hidden");
+      document.getElementById("login-msg").classList.add("hidden");
+      document.getElementById("reg-msg").classList.add("hidden");
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const msg = document.getElementById("login-msg");
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("login-username").value,
+          password: document.getElementById("login-password").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = "mb-3 p-3 rounded-lg text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        msg.textContent = data.error;
+        msg.classList.remove("hidden");
+        return;
+      }
+      closeModals();
+      await refreshSessionAndProblems();
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const msg = document.getElementById("reg-msg");
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("reg-username").value,
+          full_name: document.getElementById("reg-fullname").value,
+          class_name: document.getElementById("reg-class").value,
+          password: document.getElementById("reg-password").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = "mb-3 p-3 rounded-lg text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        msg.textContent = data.error;
+        msg.classList.remove("hidden");
+        return;
+      }
+      msg.className = "mb-3 p-3 rounded-lg text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      msg.textContent = data.message;
+      msg.classList.remove("hidden");
+      e.target.reset();
+    }
+
+    async function handleLogout() {
+      await fetch("/api/logout", { method: "POST" });
+      await refreshSessionAndProblems();
+      switchView("problems");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
+```
