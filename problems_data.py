@@ -1,4 +1,3 @@
-python
 # -*- coding: utf-8 -*-
 # Ngân hàng 100 bài tập Tin học C++ dành cho học sinh Lớp 9 (từ Cơ bản đến HSG)
 
